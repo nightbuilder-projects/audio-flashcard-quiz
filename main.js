@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentCardIndex = 0;
   let showBack = false;
   let studyCompleted = false;
+  let speechRate = 1.0; // 読み上げ速度（0.5〜2.0）
 
   function render() {
     if (mode === 'normal') {
@@ -120,6 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <button id="next-btn">次のカード</button>
                 <button id="exit-btn">学習を終了</button>
               </div>
+              <div style="margin: 10px 0;">
+                <label>読み上げ速度: <span id="speed-value">${speechRate}</span></label>
+                <input type="range" id="speed-slider" min="0.5" max="2.0" step="0.1" value="${speechRate}">
+              </div>
             </div>
             <div id="completion-message" style="display: none;"></div>
           </div>
@@ -133,6 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.speak-btn').addEventListener('click', () => {
           const text = showBack ? card.back : card.front;
           const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = speechRate;
           speechSynthesis.cancel();
           speechSynthesis.speak(utterance);
         });
@@ -151,6 +157,14 @@ document.addEventListener('DOMContentLoaded', () => {
             studyCompleted = true;
             render();
           }
+        });
+
+        // 読み上げ速度スライダーのイベント
+        const rateSlider = document.getElementById('speed-slider');
+        const rateValueSpan = document.getElementById('speed-value');
+        rateSlider.addEventListener('input', (e) => {
+          speechRate = parseFloat(e.target.value);
+          rateValueSpan.textContent = speechRate;
         });
       }
     }
