@@ -7,9 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let mode = 'normal'; // 'normal' or 'study'
   let currentCardIndex = 0;
   let showBack = false;
+  let studyCompleted = false;
 
   function render() {
     if (mode === 'normal') {
+      studyCompleted = false; // 学習モードから戻ったのでリセット
       app.innerHTML = `
         <div class="container">
           <h1>フラッシュカード</h1>
@@ -73,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mode = 'study';
             currentCardIndex = 0;
             showBack = false;
+            studyCompleted = false;
             render();
           }
         });
@@ -84,39 +87,72 @@ document.addEventListener('DOMContentLoaded', () => {
         render();
         return;
       }
-      const card = flashcards[currentCardIndex];
-      const displayText = showBack ? card.back : card.front;
-      const faceLabel = showBack ? '裏面' : '表面';
-      app.innerHTML = `
-        <div class="container">
-          <h1>学習モード</h1>
-          <div class="study-area">
-            <div class="front">${faceLabel}: ${escapeHtml(displayText)}</div>
-            <div class="study-buttons">
-              <button class="show-back-btn">${showBack ? '表面を表示' : '裏面を表示'}</button>
-              <button class="speak-btn">読み上げ</button>
-              <button id="exit-btn">学習を終了</button>
+
+      if (studyCompleted) {
+        // 完了表示
+        app.innerHTML = `
+          <div class="container">
+            <h1>学習モード</h1>
+            <div class="study-area" style="display: none;"></div>
+            <div id="completion-message" style="display: block;">
+              <p>お疲れ様でした</p>
+              <button id="finish-exit-btn">終了する</button>
             </div>
           </div>
-        </div>
-      `;
+        `;
+        document.getElementById('finish-exit-btn').addEventListener('click', () => {
+          mode = 'normal';
+          render();
+        });
+      } else {
+        // 学習中表示
+        const card = flashcards[currentCardIndex];
+        const displayText = showBack ? card.back : card.front;
+        const faceLabel = showBack ? '裏面' : '表面';
+        app.innerHTML = `
+          <div class="container">
+            <h1>学習モード</h1>
+            <div class="study-area" style="display: block;">
+              <div class="front">${faceLabel}: ${escapeHtml(displayText)}</div>
+              <div class="study-buttons">
+                <button class="show-back-btn">${showBack ? '表面を表示' : '裏面を表示'}</button>
+                <button class="speak-btn">読み上げ</button>
+                <button id="next-btn">次のカード</button>
+                <button id="exit-btn">学習を終了</button>
+              </div>
+            </div>
+            <div id="completion-message" style="display: none;"></div>
+          </div>
+        `;
 
-      document.querySelector('.show-back-btn').addEventListener('click', () => {
-        showBack = !showBack;
-        render();
-      });
+        document.querySelector('.show-back-btn').addEventListener('click', () => {
+          showBack = !showBack;
+          render();
+        });
 
-      document.querySelector('.speak-btn').addEventListener('click', () => {
-        const text = showBack ? card.back : card.front;
-        const utterance = new SpeechSynthesisUtterance(text);
-        speechSynthesis.cancel();
-        speechSynthesis.speak(utterance);
-      });
+        document.querySelector('.speak-btn').addEventListener('click', () => {
+          const text = showBack ? card.back : card.front;
+          const utterance = new SpeechSynthesisUtterance(text);
+          speechSynthesis.cancel();
+          speechSynthesis.speak(utterance);
+        });
 
-      document.getElementById('exit-btn').addEventListener('click', () => {
-        mode = 'normal';
-        render();
-      });
+        document.getElementById('exit-btn').addEventListener('click', () => {
+          mode = 'normal';
+          render();
+        });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+          if (currentCardIndex < flashcards.length - 1) {
+            currentCardIndex++;
+            showBack = false;
+            render();
+          } else {
+            studyCompleted = true;
+            render();
+          }
+        });
+      }
     }
   }
 

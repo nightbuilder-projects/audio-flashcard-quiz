@@ -1,20 +1,26 @@
 {
-  "spent_jpy": 2.5066091999999998,
-  "calls": 5,
-  "in_tokens": 9654,
-  "out_tokens": 13390,
+  "spent_jpy": 24.519982300000006,
+  "calls": 28,
+  "in_tokens": 93342,
+  "out_tokens": 127335,
   "by_model": {
     "deepseek-v4-pro": {
-      "calls": 4,
-      "jpy": 2.5066091999999998,
-      "in": 7208,
-      "out": 13344
+      "calls": 25,
+      "jpy": 24.119975700000005,
+      "in": 82560,
+      "out": 121803
     },
     "gemini-3.1-flash-lite": {
-      "calls": 1,
+      "calls": 2,
       "jpy": 0.0,
-      "in": 2446,
-      "out": 46
+      "in": 4851,
+      "out": 94
+    },
+    "deepseek-v4-flash": {
+      "calls": 1,
+      "jpy": 0.40000660000000005,
+      "in": 5931,
+      "out": 5438
     }
   },
   "started_at": 1782330301.080958
